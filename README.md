@@ -8,4 +8,6 @@ Aplikasi GUI Java Swing + MySQL untuk reservasi tiket bus (admin dan member).
 4. Sesuaikan user/password MySQL di `KoneksiDB.java`, lalu Run
 
 ## Anggota
+- Queenta Denaya Putri
+- Sabrine Florencia Susanto
 - Keysha Aulia Putri Rimanti
