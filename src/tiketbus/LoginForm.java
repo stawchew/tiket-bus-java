@@ -132,7 +132,8 @@ public class LoginForm extends javax.swing.JFrame {
                 String role = rs.getString("role");
 
                 if ("admin".equalsIgnoreCase(role)) {
-    JOptionPane.showMessageDialog(this, "Form admin belum dibuat.");
+    new AdminForm(idUser, nama).setVisible(true);
+dispose();
 } else {
     new MemberForm(idUser, nama).setVisible(true);
     dispose();
