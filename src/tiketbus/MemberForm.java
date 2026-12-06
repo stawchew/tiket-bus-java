@@ -24,6 +24,9 @@ public class MemberForm extends javax.swing.JFrame {
      */
     public MemberForm() {
         initComponents();
+        txtPassLama.setEchoChar('*');
+        txtPassBaru.setEchoChar('*');
+        txtKonfirmasiPass.setEchoChar('*');
     }
     
     private int idMember;
@@ -46,7 +49,9 @@ public class MemberForm extends javax.swing.JFrame {
         muatJadwal();
         muatJadwalBaru();
         muatPesanan();
+        muatProfil();
     }
+    
 
     private void muatJadwal() {
         sedangMuat = true;
@@ -157,6 +162,22 @@ private void muatKursi() {
         btnReschedule = new javax.swing.JButton();
         btnBatalPesan = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
+        jLabel6 = new javax.swing.JLabel();
+        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        txtNamaProfil = new javax.swing.JTextField();
+        txtHpProfil = new javax.swing.JTextField();
+        lblUsernameProfil = new javax.swing.JLabel();
+        btnSimpanProfil = new javax.swing.JButton();
+        jSeparator1 = new javax.swing.JSeparator();
+        jLabel10 = new javax.swing.JLabel();
+        jLabel11 = new javax.swing.JLabel();
+        jLabel12 = new javax.swing.JLabel();
+        btnGantiPass = new javax.swing.JButton();
+        btnBatalProfil = new javax.swing.JButton();
+        txtPassLama = new javax.swing.JPasswordField();
+        txtPassBaru = new javax.swing.JPasswordField();
+        txtKonfirmasiPass = new javax.swing.JPasswordField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -271,21 +292,19 @@ private void muatKursi() {
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addGroup(jPanel2Layout.createSequentialGroup()
-                            .addComponent(jLabel3)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                            .addComponent(cmbJadwalBaru, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(jPanel2Layout.createSequentialGroup()
-                            .addComponent(jLabel5)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                            .addComponent(cmbKursiBaru, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addContainerGap(387, Short.MAX_VALUE)))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(cmbJadwalBaru, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(cmbKursiBaru, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(btnReschedule)
                         .addGap(18, 18, 18)
-                        .addComponent(btnBatalPesan)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addComponent(btnBatalPesan)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -308,15 +327,105 @@ private void muatKursi() {
 
         jTabbedPane1.addTab("Pesanan Saya", jPanel2);
 
+        jLabel6.setText("Username");
+
+        jLabel7.setText("Nama Lengkap");
+
+        jLabel8.setText("No HP");
+
+        btnSimpanProfil.setText("Simpan");
+        btnSimpanProfil.addActionListener(this::btnSimpanProfilActionPerformed);
+
+        jLabel10.setText("Password Lama");
+
+        jLabel11.setText("Password Baru");
+
+        jLabel12.setText("Konfirmasi Password Baru");
+
+        btnGantiPass.setText("Ganti Password");
+        btnGantiPass.addActionListener(this::btnGantiPassActionPerformed);
+
+        btnBatalProfil.setText("Batal");
+        btnBatalProfil.addActionListener(this::btnBatalProfilActionPerformed);
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 608, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnBatalProfil)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnSimpanProfil))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnGantiPass))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(41, 41, 41)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 523, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel10)
+                                    .addComponent(jLabel11)
+                                    .addComponent(jLabel12))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addComponent(txtPassLama, javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtPassBaru, javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtKonfirmasiPass, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 353, Short.MAX_VALUE)))
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel7)
+                                    .addComponent(jLabel6)
+                                    .addComponent(jLabel8))
+                                .addGap(89, 89, 89)
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtHpProfil)
+                                    .addComponent(txtNamaProfil)
+                                    .addGroup(jPanel3Layout.createSequentialGroup()
+                                        .addComponent(lblUsernameProfil)
+                                        .addGap(0, 0, Short.MAX_VALUE)))))))
+                .addGap(44, 44, 44))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 568, Short.MAX_VALUE)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(35, 35, 35)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel6)
+                    .addComponent(lblUsernameProfil))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel7)
+                    .addComponent(txtNamaProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(17, 17, 17)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel8)
+                    .addComponent(txtHpProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSimpanProfil)
+                    .addComponent(btnBatalProfil))
+                .addGap(37, 37, 37)
+                .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(25, 25, 25)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel10)
+                    .addComponent(txtPassLama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel11)
+                    .addComponent(txtPassBaru, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel12)
+                    .addComponent(txtKonfirmasiPass, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(btnGantiPass)
+                .addContainerGap(182, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Profil", jPanel3);
@@ -474,6 +583,105 @@ private void muatKursi() {
             JOptionPane.showMessageDialog(this, "Gagal mengubah jadwal: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnRescheduleActionPerformed
+
+    private boolean konfirmasi(String pesan) {
+        Object[] pilihan = {"Ya", "Tidak"};
+        int hasil = JOptionPane.showOptionDialog(this, pesan, "Konfirmasi",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE,
+                null, pilihan, pilihan[1]);
+        return hasil == 0;
+    }
+    
+    private void btnSimpanProfilActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanProfilActionPerformed
+        String nama = txtNamaProfil.getText().trim();
+        String hp = txtHpProfil.getText().trim();
+
+        if (nama.isEmpty() || hp.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama lengkap dan No HP wajib diisi!");
+            return;
+        }
+        if (!hp.matches("\\d{8,15}")) {
+            JOptionPane.showMessageDialog(this, "No HP harus berupa angka (8-15 digit)!");
+            return;
+        }
+
+        if (!konfirmasi("Yakin ingin menyimpan perubahan profil?")) {
+            return;
+        }
+        
+        String sql = "UPDATE users SET nama_lengkap = ?, no_hp = ? WHERE id_user = ?";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nama);
+            ps.setString(2, hp);
+            ps.setInt(3, idMember);
+            ps.executeUpdate();
+
+            namaMember = nama;
+            setTitle("Dashboard Member - " + namaMember);
+            JOptionPane.showMessageDialog(this, "Profil berhasil diperbarui!");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan profil: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnSimpanProfilActionPerformed
+
+    
+    private void btnGantiPassActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGantiPassActionPerformed
+        String lama = new String(txtPassLama.getPassword());
+        String baru = new String(txtPassBaru.getPassword());
+        String konfirmasi = new String(txtKonfirmasiPass.getPassword());
+
+        if (lama.isEmpty() || baru.isEmpty() || konfirmasi.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Semua kolom password wajib diisi!");
+            return;
+        }
+        if (baru.length() < 3) {
+            JOptionPane.showMessageDialog(this, "Password baru minimal 3 karakter!");
+            return;
+        }
+        if (!baru.equals(konfirmasi)) {
+            JOptionPane.showMessageDialog(this, "Konfirmasi password baru tidak cocok!");
+            return;
+        }
+        if (baru.equals(lama)) {
+            JOptionPane.showMessageDialog(this, "Password baru tidak boleh sama dengan password lama!");
+            return;
+        }
+
+        if (!konfirmasi("Yakin ingin mengganti password?")) {
+            return;
+        }
+        
+        String cekSql = "SELECT COUNT(*) FROM users WHERE id_user = ? AND password = ?";
+        String updSql = "UPDATE users SET password = ? WHERE id_user = ?";
+        try (Connection conn = KoneksiDB.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(cekSql)) {
+                ps.setInt(1, idMember);
+                ps.setString(2, lama);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next() || rs.getInt(1) == 0) {
+                        JOptionPane.showMessageDialog(this, "Password lama salah!");
+                        return;
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(updSql)) {
+                ps.setString(1, baru);
+                ps.setInt(2, idMember);
+                ps.executeUpdate();
+            }
+            JOptionPane.showMessageDialog(this, "Password berhasil diubah!");
+            txtPassLama.setText("");
+            txtPassBaru.setText("");
+            txtKonfirmasiPass.setText("");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal mengubah password: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnGantiPassActionPerformed
+
+    private void btnBatalProfilActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalProfilActionPerformed
+        muatProfil();
+    }//GEN-LAST:event_btnBatalProfilActionPerformed
     
         private void muatJadwalBaru() {
         sedangMuat = true;
@@ -524,6 +732,23 @@ private void muatKursi() {
         }
     }
 
+    private void muatProfil() {
+        String sql = "SELECT username, nama_lengkap, no_hp FROM users WHERE id_user = ?";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idMember);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    lblUsernameProfil.setText(rs.getString("username"));
+                    txtNamaProfil.setText(rs.getString("nama_lengkap"));
+                    txtHpProfil.setText(rs.getString("no_hp"));
+                }
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat profil: " + ex.getMessage());
+        }
+    }
+    
     private void muatPesanan() {
         DefaultTableModel model = new DefaultTableModel(new String[]{
             "ID Pesan", "ID Jadwal", "Rute", "Tanggal", "Sesi", "Kursi", "Total Bayar", "Status", "Waktu Pesan"}, 0);
@@ -577,25 +802,41 @@ private void muatKursi() {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatalPesan;
+    private javax.swing.JButton btnBatalProfil;
+    private javax.swing.JButton btnGantiPass;
     private javax.swing.JButton btnPesan;
     private javax.swing.JButton btnReschedule;
+    private javax.swing.JButton btnSimpanProfil;
     private javax.swing.JComboBox<String> cmbJadwal;
     private javax.swing.JComboBox<String> cmbJadwalBaru;
     private javax.swing.JComboBox<String> cmbKursi;
     private javax.swing.JComboBox<String> cmbKursiBaru;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JSeparator jSeparator1;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JLabel lblInfo;
+    private javax.swing.JLabel lblUsernameProfil;
     private javax.swing.JTable tblKursi;
     private javax.swing.JTable tblPesanan;
+    private javax.swing.JTextField txtHpProfil;
+    private javax.swing.JPasswordField txtKonfirmasiPass;
+    private javax.swing.JTextField txtNamaProfil;
+    private javax.swing.JPasswordField txtPassBaru;
+    private javax.swing.JPasswordField txtPassLama;
     // End of variables declaration//GEN-END:variables
 }
