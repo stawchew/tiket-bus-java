@@ -110,6 +110,8 @@ public class AdminForm extends JFrame {
         getContentPane().add(atas, BorderLayout.NORTH);
         getContentPane().add(tabs, BorderLayout.CENTER);
 
+        isiComboDariEnum(cmbKelas, "rute", "kelas");
+        isiComboDariEnum(cmbSesi, "jadwal", "sesi_waktu");
         muatRute();
         muatComboRute();
         muatJadwal();
@@ -179,6 +181,34 @@ public class AdminForm extends JFrame {
         } catch (SQLException ex) {
             pesan("Gagal menghitung: " + ex.getMessage());
             return -1;
+        }
+    }
+
+    /**
+     * Kalau kolom di database bertipe ENUM, isi pilihan combo otomatis dari nilai ENUM itu
+     * (supaya persis sama dengan database). Kalau bukan ENUM, pilihan bawaan dipakai.
+     */
+    private void isiComboDariEnum(JComboBox<String> combo, String tabel, String kolom) {
+        String sql = "SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS "
+                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?";
+        try (Connection c = KoneksiDB.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, tabel);
+            ps.setString(2, kolom);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    String tipe = rs.getString(1);
+                    if (tipe != null && tipe.toLowerCase().startsWith("enum(")) {
+                        String isi = tipe.substring(5, tipe.length() - 1);
+                        combo.removeAllItems();
+                        for (String nilai : isi.split(",")) {
+                            combo.addItem(nilai.trim().replaceAll("^'|'$", ""));
+                        }
+                        combo.setEditable(false);
+                    }
+                }
+            }
+        } catch (SQLException ex) {
+            // abaikan: pakai pilihan bawaan
         }
     }
 

@@ -45,6 +45,17 @@ public class MemberForm extends javax.swing.JFrame {
         this.idMember = idMember;
         this.namaMember = namaMember;
         setTitle("Dashboard Member - " + namaMember);
+        javax.swing.JMenuBar menuBar = new javax.swing.JMenuBar();
+        javax.swing.JMenu menuAkun = new javax.swing.JMenu("Akun");
+        javax.swing.JMenuItem itemLogout = new javax.swing.JMenuItem("Logout");
+        itemLogout.addActionListener(e -> {
+        new LoginForm().setVisible(true);
+        dispose();
+        });
+        menuAkun.add(itemLogout);
+        menuBar.add(menuAkun);
+        setJMenuBar(menuBar);
+        pack();
         setLocationRelativeTo(null);
         muatJadwal();
         muatJadwalBaru();
