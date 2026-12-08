@@ -81,7 +81,7 @@ public class AdminForm extends javax.swing.JFrame {
     private void muatJadwal() {
         isiTabel(tblJadwal, "SELECT j.id_jadwal, CONCAT(r.asal, ' - ', r.tujuan), r.nama_armada, j.tanggal, "
                 + "j.sesi_waktu, j.harga_dasar, j.biaya_tambahan, (j.harga_dasar + j.biaya_tambahan), j.kapasitas "
-                + "FROM jadwal j JOIN rute r ON j.id_rute = r.id_rute ORDER BY j.tanggal, j.id_jadwal");
+                + "FROM jadwal j JOIN rute r ON j.id_rute = r.id_rute ORDER BY j.id_jadwal");
     }
 
     private void muatTransaksi() {
@@ -157,7 +157,7 @@ public class AdminForm extends javax.swing.JFrame {
 
         lblKelas.setText("Kelas");
 
-        cmbKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ekonomi", "Bisnis", "Eksekutif" }));
+        cmbKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ekonomi", "Eksekutif" }));
 
         btnTambahRute.setText("Tambah");
         btnTambahRute.addActionListener(this::btnTambahRuteActionPerformed);
@@ -240,7 +240,7 @@ public class AdminForm extends javax.swing.JFrame {
                     .addComponent(btnUbahRute)
                     .addComponent(btnHapusRute))
                 .addGap(8, 8, 8)
-                .addComponent(scrollRute, javax.swing.GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE))
+                .addComponent(scrollRute, javax.swing.GroupLayout.DEFAULT_SIZE, 439, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Rute / Armada", panelRute);
@@ -445,7 +445,7 @@ public class AdminForm extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 640, Short.MAX_VALUE)
+            .addComponent(jTabbedPane1)
         );
 
         pack();
