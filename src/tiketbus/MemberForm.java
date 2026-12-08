@@ -604,11 +604,12 @@ private void muatKursi() {
     }
     
     private void btnSimpanProfilActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanProfilActionPerformed
+        String username = txtUsernameProfil.getText().trim();
         String nama = txtNamaProfil.getText().trim();
         String hp = txtHpProfil.getText().trim();
 
-        if (nama.isEmpty() || hp.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama lengkap dan No HP wajib diisi!");
+        if (username.isEmpty() || nama.isEmpty() || hp.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username, nama lengkap, dan No HP wajib diisi!");
             return;
         }
         if (!hp.matches("\\d{8,15}")) {
@@ -619,18 +620,22 @@ private void muatKursi() {
         if (!konfirmasi("Yakin ingin menyimpan perubahan profil?")) {
             return;
         }
-        
-        String sql = "UPDATE users SET nama_lengkap = ?, no_hp = ? WHERE id_user = ?";
+
+        String sql = "UPDATE users SET username = ?, nama_lengkap = ?, no_hp = ? WHERE id_user = ?";
         try (Connection conn = KoneksiDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, nama);
-            ps.setString(2, hp);
-            ps.setInt(3, idMember);
+            ps.setString(1, username);
+            ps.setString(2, nama);
+            ps.setString(3, hp);
+            ps.setInt(4, idMember);
             ps.executeUpdate();
 
             namaMember = nama;
             setTitle("Dashboard Member - " + namaMember);
             JOptionPane.showMessageDialog(this, "Profil berhasil diperbarui!");
+        } catch (java.sql.SQLIntegrityConstraintViolationException ex) {
+            JOptionPane.showMessageDialog(this, "Username sudah dipakai, silakan pilih username lain!");
+            muatProfil();
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Gagal menyimpan profil: " + ex.getMessage());
         }
@@ -750,7 +755,7 @@ private void muatKursi() {
             ps.setInt(1, idMember);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    lblUsernameProfil.setText(rs.getString("username"));
+                    txtUsernameProfil.setText(rs.getString("username"));
                     txtNamaProfil.setText(rs.getString("nama_lengkap"));
                     txtHpProfil.setText(rs.getString("no_hp"));
                 }
