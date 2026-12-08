@@ -1,659 +1,764 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
 package tiketbus;
-
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.List;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JComponent;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
-import javax.swing.JTabbedPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-
 /**
- * Dashboard Admin (CRUD): Rute/Armada, Jadwal (waktu, harga, kapasitas),
- * Rekap & Transaksi member, dan Kelola Admin.
- * Dibuat murni dengan kode (tanpa Form Editor) supaya bisa langsung ditempel.
+ *
+ * @author keysharmnt
  */
-public class AdminForm extends JFrame {
+public class AdminForm extends javax.swing.JFrame {
 
-    private final int idAdmin;
-    private final String namaAdmin;
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminForm.class.getName());
 
-    // ===== Tab Rute =====
-    private final DefaultTableModel mdlRute = modelBaru("ID", "Asal", "Tujuan", "Armada", "Kelas");
-    private final JTable tblRute = new JTable(mdlRute);
-    private final JTextField txtAsal = new JTextField(18);
-    private final JTextField txtTujuan = new JTextField(18);
-    private final JTextField txtArmada = new JTextField(18);
-    private final JComboBox<String> cmbKelas = new JComboBox<>(new String[]{"Ekonomi", "Bisnis", "Eksekutif"});
+    private int idAdmin;
 
-    // ===== Tab Jadwal =====
-    private final DefaultTableModel mdlJadwal = modelBaru("ID Jadwal", "Rute", "Armada", "Tanggal", "Sesi",
-            "Harga Dasar", "Biaya Tambahan", "Total Tarif", "Kapasitas", "Terisi");
-    private final JTable tblJadwal = new JTable(mdlJadwal);
-    private final JComboBox<String> cmbRuteJadwal = new JComboBox<>();
-    private final List<Integer> idRuteList = new ArrayList<>();
-    private final JTextField txtTanggal = new JTextField(12);
-    private final JComboBox<String> cmbSesi = new JComboBox<>(new String[]{"Pagi", "Siang", "Malam"});
-    private final JTextField txtHargaDasar = new JTextField(12);
-    private final JTextField txtBiayaTambahan = new JTextField(12);
-    private final JTextField txtKapasitas = new JTextField(12);
-
-    // ===== Tab Rekap & Transaksi =====
-    private final DefaultTableModel mdlRekap = modelBaru("ID User", "Username", "Nama", "Pesanan Aktif",
-            "Dibatalkan", "Total Bayar");
-    private final JTable tblRekap = new JTable(mdlRekap);
-    private final DefaultTableModel mdlTransaksi = modelBaru("ID Pesan", "Member", "Rute", "Tanggal", "Sesi",
-            "Kursi", "Total Bayar", "Status", "Waktu Pesan");
-    private final JTable tblTransaksi = new JTable(mdlTransaksi);
-    private final JComboBox<String> cmbFilterStatus = new JComboBox<>(new String[]{"Semua", "Aktif", "Dibatalkan"});
-    private final JLabel lblRingkasan = new JLabel(" ");
-
-    // ===== Tab Admin =====
-    private final DefaultTableModel mdlAdmin = modelBaru("ID", "Username", "Nama Lengkap", "No HP");
-    private final JTable tblAdmin = new JTable(mdlAdmin);
-    private final JTextField txtAdmUser = new JTextField(16);
-    private final JPasswordField txtAdmPass = new JPasswordField(16);
-    private final JTextField txtAdmNama = new JTextField(16);
-    private final JTextField txtAdmHp = new JTextField(16);
-
+    /**
+     * Creates new form AdminForm
+     */
     public AdminForm() {
-        this(0, "Admin");
+        initComponents();
     }
 
     public AdminForm(int idAdmin, String namaAdmin) {
+        this();
         this.idAdmin = idAdmin;
-        this.namaAdmin = namaAdmin;
         setTitle("Dashboard Admin - " + namaAdmin);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1000, 620);
         setLocationRelativeTo(null);
-
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Rute / Armada", buatTabRute());
-        tabs.addTab("Jadwal, Waktu & Harga", buatTabJadwal());
-        tabs.addTab("Rekap & Transaksi Member", buatTabTransaksi());
-        tabs.addTab("Kelola Admin", buatTabAdmin());
-
-        JButton btnLogout = new JButton("Logout");
-        btnLogout.addActionListener(e -> {
-            new LoginForm().setVisible(true);
-            dispose();
-        });
-        JPanel atas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        atas.add(new JLabel("Login sebagai: " + namaAdmin + "   "));
-        atas.add(btnLogout);
-
-        getContentPane().setLayout(new BorderLayout());
-        getContentPane().add(atas, BorderLayout.NORTH);
-        getContentPane().add(tabs, BorderLayout.CENTER);
-
-        isiComboDariEnum(cmbKelas, "rute", "kelas");
-        isiComboDariEnum(cmbSesi, "jadwal", "sesi_waktu");
         muatRute();
         muatComboRute();
         muatJadwal();
-        muatRekap();
         muatTransaksi();
         muatAdmin();
     }
 
-    // =====================================================================
-    //  UTIL
-    // =====================================================================
-    private static DefaultTableModel modelBaru(String... kolom) {
-        return new DefaultTableModel(kolom, 0) {
-            @Override
-            public boolean isCellEditable(int r, int c) {
-                return false;
-            }
-        };
-    }
-
-    private void isiModel(DefaultTableModel m, String sql, Object... params) {
-        m.setRowCount(0);
-        try (Connection c = KoneksiDB.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            for (int i = 0; i < params.length; i++) {
-                ps.setObject(i + 1, params[i]);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                ResultSetMetaData md = rs.getMetaData();
-                int n = md.getColumnCount();
-                while (rs.next()) {
-                    Object[] row = new Object[n];
-                    for (int i = 0; i < n; i++) {
-                        row[i] = rs.getObject(i + 1);
-                    }
-                    m.addRow(row);
+    // Mengisi JTable dengan hasil query. Jumlah kolom query harus sama dengan kolom tabel di Design.
+    private void isiTabel(JTable tabel, String sql) {
+        DefaultTableModel model = (DefaultTableModel) tabel.getModel();
+        model.setRowCount(0);
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            int jumlahKolom = model.getColumnCount();
+            while (rs.next()) {
+                Object[] baris = new Object[jumlahKolom];
+                for (int i = 0; i < jumlahKolom; i++) {
+                    baris[i] = rs.getObject(i + 1);
                 }
+                model.addRow(baris);
             }
         } catch (SQLException ex) {
-            pesan("Gagal memuat data: " + ex.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal memuat data: " + ex.getMessage());
         }
-    }
-
-    /** Jalankan INSERT/UPDATE/DELETE. Return true bila berhasil. */
-    private boolean eksekusi(String sql, Object... params) {
-        try (Connection c = KoneksiDB.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            for (int i = 0; i < params.length; i++) {
-                ps.setObject(i + 1, params[i]);
-            }
-            ps.executeUpdate();
-            return true;
-        } catch (SQLIntegrityConstraintViolationException ex) {
-            pesan("Data tidak bisa diproses karena terkait data lain / duplikat.\n(" + ex.getMessage() + ")");
-        } catch (SQLException ex) {
-            pesan("Gagal: " + ex.getMessage());
-        }
-        return false;
-    }
-
-    private int hitung(String sql, Object... params) {
-        try (Connection c = KoneksiDB.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            for (int i = 0; i < params.length; i++) {
-                ps.setObject(i + 1, params[i]);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : 0;
-            }
-        } catch (SQLException ex) {
-            pesan("Gagal menghitung: " + ex.getMessage());
-            return -1;
-        }
-    }
-
-    /**
-     * Kalau kolom di database bertipe ENUM, isi pilihan combo otomatis dari nilai ENUM itu
-     * (supaya persis sama dengan database). Kalau bukan ENUM, pilihan bawaan dipakai.
-     */
-    private void isiComboDariEnum(JComboBox<String> combo, String tabel, String kolom) {
-        String sql = "SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS "
-                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?";
-        try (Connection c = KoneksiDB.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, tabel);
-            ps.setString(2, kolom);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    String tipe = rs.getString(1);
-                    if (tipe != null && tipe.toLowerCase().startsWith("enum(")) {
-                        String isi = tipe.substring(5, tipe.length() - 1);
-                        combo.removeAllItems();
-                        for (String nilai : isi.split(",")) {
-                            combo.addItem(nilai.trim().replaceAll("^'|'$", ""));
-                        }
-                        combo.setEditable(false);
-                    }
-                }
-            }
-        } catch (SQLException ex) {
-            // abaikan: pakai pilihan bawaan
-        }
-    }
-
-    private void pesan(String s) {
-        JOptionPane.showMessageDialog(this, s);
-    }
-
-    private boolean konfirmasi(String s) {
-        return JOptionPane.showConfirmDialog(this, s, "Konfirmasi", JOptionPane.YES_NO_OPTION)
-                == JOptionPane.YES_OPTION;
-    }
-
-    /** Parse angka >= 0; tampilkan pesan dan return null bila salah. */
-    private Integer angka(JTextField f, String nama) {
-        try {
-            int v = Integer.parseInt(f.getText().trim());
-            if (v < 0) {
-                throw new NumberFormatException();
-            }
-            return v;
-        } catch (NumberFormatException ex) {
-            pesan(nama + " harus berupa angka bulat >= 0!");
-            return null;
-        }
-    }
-
-    private void baris(JPanel p, int row, String label, JComponent c) {
-        GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(3, 5, 3, 5);
-        g.anchor = GridBagConstraints.WEST;
-        g.gridx = 0;
-        g.gridy = row;
-        p.add(new JLabel(label), g);
-        g.gridx = 1;
-        p.add(c, g);
-    }
-
-    private JPanel panelTombol(JButton... tombol) {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        for (JButton b : tombol) {
-            p.add(b);
-        }
-        return p;
-    }
-
-    private JPanel susunTab(JPanel form, JPanel tombol, JTable tabel) {
-        JPanel kiri = new JPanel(new BorderLayout());
-        kiri.add(form, BorderLayout.NORTH);
-        kiri.add(tombol, BorderLayout.CENTER);
-        JPanel root = new JPanel(new BorderLayout());
-        root.add(kiri, BorderLayout.NORTH);
-        root.add(new JScrollPane(tabel), BorderLayout.CENTER);
-        return root;
-    }
-
-    // =====================================================================
-    //  TAB 1 : RUTE / ARMADA  (Create, Read, Update, Delete item utama)
-    // =====================================================================
-    private JPanel buatTabRute() {
-        cmbKelas.setEditable(true); // sesuaikan dengan isi kolom 'kelas' di database kamu
-        JPanel form = new JPanel(new GridBagLayout());
-        baris(form, 0, "Kota Asal", txtAsal);
-        baris(form, 1, "Kota Tujuan", txtTujuan);
-        baris(form, 2, "Nama Armada", txtArmada);
-        baris(form, 3, "Kelas", cmbKelas);
-
-        JButton tambah = new JButton("Tambah");
-        JButton ubah = new JButton("Ubah");
-        JButton hapus = new JButton("Hapus");
-        JButton bersih = new JButton("Bersihkan");
-        tambah.addActionListener(e -> tambahRute());
-        ubah.addActionListener(e -> ubahRute());
-        hapus.addActionListener(e -> hapusRute());
-        bersih.addActionListener(e -> {
-            tblRute.clearSelection();
-            txtAsal.setText("");
-            txtTujuan.setText("");
-            txtArmada.setText("");
-        });
-
-        tblRute.getSelectionModel().addListSelectionListener(e -> {
-            int r = tblRute.getSelectedRow();
-            if (r >= 0 && !e.getValueIsAdjusting()) {
-                txtAsal.setText(String.valueOf(mdlRute.getValueAt(r, 1)));
-                txtTujuan.setText(String.valueOf(mdlRute.getValueAt(r, 2)));
-                txtArmada.setText(String.valueOf(mdlRute.getValueAt(r, 3)));
-                cmbKelas.setSelectedItem(String.valueOf(mdlRute.getValueAt(r, 4)));
-            }
-        });
-        return susunTab(form, panelTombol(tambah, ubah, hapus, bersih), tblRute);
     }
 
     private void muatRute() {
-        isiModel(mdlRute, "SELECT id_rute, asal, tujuan, nama_armada, kelas FROM rute ORDER BY id_rute");
-    }
-
-    private boolean rutePenuh() {
-        if (txtAsal.getText().trim().isEmpty() || txtTujuan.getText().trim().isEmpty()
-                || txtArmada.getText().trim().isEmpty()) {
-            pesan("Asal, tujuan, dan nama armada wajib diisi!");
-            return false;
-        }
-        return true;
-    }
-
-    private void tambahRute() {
-        if (!rutePenuh()) {
-            return;
-        }
-        if (eksekusi("INSERT INTO rute (asal, tujuan, nama_armada, kelas) VALUES (?, ?, ?, ?)",
-                txtAsal.getText().trim(), txtTujuan.getText().trim(), txtArmada.getText().trim(),
-                String.valueOf(cmbKelas.getSelectedItem()))) {
-            pesan("Rute berhasil ditambahkan.");
-            muatRute();
-            muatComboRute();
-        }
-    }
-
-    private void ubahRute() {
-        int r = tblRute.getSelectedRow();
-        if (r < 0) {
-            pesan("Pilih rute di tabel dulu!");
-            return;
-        }
-        if (!rutePenuh()) {
-            return;
-        }
-        int id = Integer.parseInt(mdlRute.getValueAt(r, 0).toString());
-        if (eksekusi("UPDATE rute SET asal=?, tujuan=?, nama_armada=?, kelas=? WHERE id_rute=?",
-                txtAsal.getText().trim(), txtTujuan.getText().trim(), txtArmada.getText().trim(),
-                String.valueOf(cmbKelas.getSelectedItem()), id)) {
-            pesan("Rute berhasil diubah.");
-            muatRute();
-            muatComboRute();
-            muatJadwal();
-        }
-    }
-
-    private void hapusRute() {
-        int r = tblRute.getSelectedRow();
-        if (r < 0) {
-            pesan("Pilih rute di tabel dulu!");
-            return;
-        }
-        int id = Integer.parseInt(mdlRute.getValueAt(r, 0).toString());
-        int jml = hitung("SELECT COUNT(*) FROM jadwal WHERE id_rute = ?", id);
-        if (jml > 0) {
-            pesan("Rute masih punya " + jml + " jadwal. Hapus jadwalnya dulu.");
-            return;
-        }
-        if (konfirmasi("Hapus rute ID " + id + "?") && eksekusi("DELETE FROM rute WHERE id_rute = ?", id)) {
-            pesan("Rute dihapus.");
-            muatRute();
-            muatComboRute();
-        }
-    }
-
-    // =====================================================================
-    //  TAB 2 : JADWAL  (slot waktu, harga dasar + tambahan, kapasitas kursi)
-    // =====================================================================
-    private JPanel buatTabJadwal() {
-        cmbSesi.setEditable(true); // sesuaikan format sesi_waktu yang sudah ada di database
-        txtTanggal.setToolTipText("Format: yyyy-MM-dd, contoh 2026-12-10");
-        JPanel form = new JPanel(new GridBagLayout());
-        baris(form, 0, "Rute / Armada", cmbRuteJadwal);
-        baris(form, 1, "Tanggal (yyyy-MM-dd)", txtTanggal);
-        baris(form, 2, "Sesi Waktu", cmbSesi);
-        baris(form, 3, "Harga Dasar (Rp)", txtHargaDasar);
-        baris(form, 4, "Biaya Tambahan (Rp)", txtBiayaTambahan);
-        baris(form, 5, "Kapasitas Kursi", txtKapasitas);
-
-        JButton tambah = new JButton("Tambah Jadwal");
-        JButton ubahWaktu = new JButton("Ubah Waktu");
-        JButton ubahHarga = new JButton("Ubah Harga");
-        JButton ubahSemua = new JButton("Ubah Semua");
-        JButton hapus = new JButton("Hapus Jadwal");
-        JButton muat = new JButton("Refresh");
-        tambah.addActionListener(e -> tambahJadwal());
-        ubahWaktu.addActionListener(e -> ubahJadwal(true, false));
-        ubahHarga.addActionListener(e -> ubahJadwal(false, true));
-        ubahSemua.addActionListener(e -> ubahJadwal(true, true));
-        hapus.addActionListener(e -> hapusJadwal());
-        muat.addActionListener(e -> muatJadwal());
-
-        tblJadwal.getSelectionModel().addListSelectionListener(e -> {
-            int r = tblJadwal.getSelectedRow();
-            if (r >= 0 && !e.getValueIsAdjusting()) {
-                txtTanggal.setText(String.valueOf(mdlJadwal.getValueAt(r, 3)));
-                cmbSesi.setSelectedItem(String.valueOf(mdlJadwal.getValueAt(r, 4)));
-                txtHargaDasar.setText(String.valueOf(mdlJadwal.getValueAt(r, 5)));
-                txtBiayaTambahan.setText(String.valueOf(mdlJadwal.getValueAt(r, 6)));
-                txtKapasitas.setText(String.valueOf(mdlJadwal.getValueAt(r, 8)));
-            }
-        });
-        return susunTab(form, panelTombol(tambah, ubahWaktu, ubahHarga, ubahSemua, hapus, muat), tblJadwal);
+        isiTabel(tblRute, "SELECT id_rute, asal, tujuan, nama_armada, kelas FROM rute ORDER BY id_rute");
     }
 
     private void muatComboRute() {
         cmbRuteJadwal.removeAllItems();
-        idRuteList.clear();
-        try (Connection c = KoneksiDB.getConnection();
-             PreparedStatement ps = c.prepareStatement(
-                     "SELECT id_rute, asal, tujuan, nama_armada, kelas FROM rute ORDER BY id_rute");
+        String sql = "SELECT id_rute, asal, tujuan, nama_armada, kelas FROM rute ORDER BY id_rute";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                idRuteList.add(rs.getInt(1));
-                cmbRuteJadwal.addItem(String.format("#%d %s - %s (%s, %s)", rs.getInt(1), rs.getString(2),
-                        rs.getString(3), rs.getString(4), rs.getString(5)));
+                cmbRuteJadwal.addItem(rs.getInt("id_rute") + " - " + rs.getString("asal") + " - "
+                        + rs.getString("tujuan") + " (" + rs.getString("nama_armada") + ", " + rs.getString("kelas") + ")");
             }
         } catch (SQLException ex) {
-            pesan("Gagal memuat daftar rute: " + ex.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal memuat daftar rute: " + ex.getMessage());
         }
     }
 
     private void muatJadwal() {
-        isiModel(mdlJadwal,
-                "SELECT j.id_jadwal, CONCAT(r.asal, ' - ', r.tujuan), r.nama_armada, j.tanggal, j.sesi_waktu, "
-                + "j.harga_dasar, j.biaya_tambahan, (j.harga_dasar + j.biaya_tambahan), j.kapasitas, "
-                + "(SELECT COUNT(*) FROM pemesanan p WHERE p.id_jadwal = j.id_jadwal AND p.status = 'Aktif') "
+        isiTabel(tblJadwal, "SELECT j.id_jadwal, CONCAT(r.asal, ' - ', r.tujuan), r.nama_armada, j.tanggal, "
+                + "j.sesi_waktu, j.harga_dasar, j.biaya_tambahan, (j.harga_dasar + j.biaya_tambahan), j.kapasitas "
                 + "FROM jadwal j JOIN rute r ON j.id_rute = r.id_rute ORDER BY j.tanggal, j.id_jadwal");
     }
 
-    /** Validasi form jadwal. Return {harga, tambahan, kapasitas, tanggal(java.sql.Date)} atau null. */
-    private Object[] bacaFormJadwal() {
-        Integer harga = angka(txtHargaDasar, "Harga dasar");
-        if (harga == null) {
-            return null;
-        }
-        Integer tambahan = angka(txtBiayaTambahan, "Biaya tambahan");
-        if (tambahan == null) {
-            return null;
-        }
-        Integer kap = angka(txtKapasitas, "Kapasitas");
-        if (kap == null) {
-            return null;
-        }
-        if (kap == 0) {
-            pesan("Kapasitas minimal 1 kursi!");
-            return null;
-        }
-        java.sql.Date tgl;
-        try {
-            tgl = java.sql.Date.valueOf(LocalDate.parse(txtTanggal.getText().trim()));
-        } catch (DateTimeParseException ex) {
-            pesan("Tanggal harus berformat yyyy-MM-dd, contoh 2026-12-10");
-            return null;
-        }
-        String sesi = String.valueOf(cmbSesi.getSelectedItem()).trim();
-        if (sesi.isEmpty()) {
-            pesan("Sesi waktu wajib diisi!");
-            return null;
-        }
-        return new Object[]{harga, tambahan, kap, tgl, sesi};
-    }
-
-    private void tambahJadwal() {
-        int idx = cmbRuteJadwal.getSelectedIndex();
-        if (idx < 0) {
-            pesan("Belum ada rute. Tambahkan rute dulu di tab Rute / Armada.");
-            return;
-        }
-        Object[] f = bacaFormJadwal();
-        if (f == null) {
-            return;
-        }
-        if (eksekusi("INSERT INTO jadwal (id_rute, tanggal, sesi_waktu, harga_dasar, biaya_tambahan, kapasitas) "
-                + "VALUES (?, ?, ?, ?, ?, ?)", idRuteList.get(idx), f[3], f[4], f[0], f[1], f[2])) {
-            pesan("Jadwal berhasil ditambahkan.");
-            muatJadwal();
-        }
-    }
-
-    private void ubahJadwal(boolean waktu, boolean harga) {
-        int r = tblJadwal.getSelectedRow();
-        if (r < 0) {
-            pesan("Pilih jadwal di tabel dulu!");
-            return;
-        }
-        Object[] f = bacaFormJadwal();
-        if (f == null) {
-            return;
-        }
-        int id = Integer.parseInt(mdlJadwal.getValueAt(r, 0).toString());
-        int terisi = hitung("SELECT COUNT(*) FROM pemesanan WHERE id_jadwal = ? AND status = 'Aktif'", id);
-        if (terisi > (Integer) f[2]) {
-            pesan("Kapasitas tidak boleh lebih kecil dari kursi yang sudah terisi (" + terisi + ")!");
-            return;
-        }
-        boolean ok;
-        if (waktu && harga) {
-            ok = eksekusi("UPDATE jadwal SET id_rute=?, tanggal=?, sesi_waktu=?, harga_dasar=?, "
-                    + "biaya_tambahan=?, kapasitas=? WHERE id_jadwal=?",
-                    idRuteList.get(Math.max(0, cmbRuteJadwal.getSelectedIndex())), f[3], f[4], f[0], f[1], f[2], id);
-        } else if (waktu) {
-            ok = eksekusi("UPDATE jadwal SET tanggal=?, sesi_waktu=? WHERE id_jadwal=?", f[3], f[4], id);
-        } else {
-            ok = eksekusi("UPDATE jadwal SET harga_dasar=?, biaya_tambahan=?, kapasitas=? WHERE id_jadwal=?",
-                    f[0], f[1], f[2], id);
-        }
-        if (ok) {
-            pesan("Jadwal berhasil diubah.\nCatatan: pesanan lama tetap memakai total bayar saat dipesan.");
-            muatJadwal();
-        }
-    }
-
-    private void hapusJadwal() {
-        int r = tblJadwal.getSelectedRow();
-        if (r < 0) {
-            pesan("Pilih jadwal di tabel dulu!");
-            return;
-        }
-        int id = Integer.parseInt(mdlJadwal.getValueAt(r, 0).toString());
-        int aktif = hitung("SELECT COUNT(*) FROM pemesanan WHERE id_jadwal = ? AND status = 'Aktif'", id);
-        if (aktif > 0) {
-            pesan("Jadwal masih punya " + aktif + " pesanan aktif, tidak bisa dihapus.");
-            return;
-        }
-        if (konfirmasi("Hapus jadwal ID " + id + "?") && eksekusi("DELETE FROM jadwal WHERE id_jadwal = ?", id)) {
-            pesan("Jadwal dihapus.");
-            muatJadwal();
-        }
-    }
-
-    // =====================================================================
-    //  TAB 3 : REKAP & TRANSAKSI MEMBER  (Read)
-    // =====================================================================
-    private JPanel buatTabTransaksi() {
-        JButton muat = new JButton("Refresh");
-        muat.addActionListener(e -> {
-            muatRekap();
-            muatTransaksi();
-        });
-        cmbFilterStatus.addActionListener(e -> muatTransaksi());
-
-        JPanel atas = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        atas.add(new JLabel("Filter status transaksi:"));
-        atas.add(cmbFilterStatus);
-        atas.add(muat);
-        atas.add(lblRingkasan);
-
-        JPanel bawah = new JPanel(new BorderLayout());
-        bawah.add(new JLabel("  Detail Transaksi"), BorderLayout.NORTH);
-        bawah.add(new JScrollPane(tblTransaksi), BorderLayout.CENTER);
-        JPanel tengah = new JPanel(new BorderLayout());
-        tengah.add(new JLabel("  Rekap per Member"), BorderLayout.NORTH);
-        tengah.add(new JScrollPane(tblRekap), BorderLayout.CENTER);
-
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tengah, bawah);
-        split.setResizeWeight(0.4);
-
-        JPanel root = new JPanel(new BorderLayout());
-        root.add(atas, BorderLayout.NORTH);
-        root.add(split, BorderLayout.CENTER);
-        return root;
-    }
-
-    private void muatRekap() {
-        isiModel(mdlRekap,
-                "SELECT u.id_user, u.username, u.nama_lengkap, "
-                + "COALESCE(SUM(p.status = 'Aktif'), 0), COALESCE(SUM(p.status = 'Dibatalkan'), 0), "
-                + "COALESCE(SUM(p.total_bayar), 0) "
-                + "FROM users u LEFT JOIN pemesanan p ON p.id_user = u.id_user "
-                + "WHERE u.role = 'member' GROUP BY u.id_user, u.username, u.nama_lengkap ORDER BY u.id_user");
-    }
-
     private void muatTransaksi() {
-        String filter = String.valueOf(cmbFilterStatus.getSelectedItem());
-        String sql = "SELECT p.id_pesan, u.nama_lengkap, CONCAT(r.asal, ' - ', r.tujuan), j.tanggal, j.sesi_waktu, "
-                + "p.nomor_kursi, p.total_bayar, p.status, p.waktu_pesan "
+        isiTabel(tblTransaksi, "SELECT p.id_pesan, u.nama_lengkap, CONCAT(r.asal, ' - ', r.tujuan), j.tanggal, "
+                + "j.sesi_waktu, p.nomor_kursi, p.total_bayar, p.status, p.waktu_pesan "
                 + "FROM pemesanan p JOIN users u ON p.id_user = u.id_user "
-                + "JOIN jadwal j ON p.id_jadwal = j.id_jadwal JOIN rute r ON j.id_rute = r.id_rute ";
-        if ("Semua".equals(filter)) {
-            isiModel(mdlTransaksi, sql + "ORDER BY p.id_pesan DESC");
-        } else {
-            isiModel(mdlTransaksi, sql + "WHERE p.status = ? ORDER BY p.id_pesan DESC", filter);
+                + "JOIN jadwal j ON p.id_jadwal = j.id_jadwal JOIN rute r ON j.id_rute = r.id_rute "
+                + "ORDER BY p.id_pesan DESC");
+        int total = 0;
+        for (int i = 0; i < tblTransaksi.getRowCount(); i++) {
+            total += Integer.parseInt(tblTransaksi.getValueAt(i, 6).toString());
         }
-        long total = 0;
-        for (int i = 0; i < mdlTransaksi.getRowCount(); i++) {
-            total += Long.parseLong(String.valueOf(mdlTransaksi.getValueAt(i, 6)));
-        }
-        lblRingkasan.setText("   Jumlah transaksi: " + mdlTransaksi.getRowCount()
-                + "  |  Total pemasukan (no refund): Rp " + total);
-    }
-
-    // =====================================================================
-    //  TAB 4 : KELOLA ADMIN  (Tambah admin, lihat, hapus admin lain)
-    // =====================================================================
-    private JPanel buatTabAdmin() {
-        JPanel form = new JPanel(new GridBagLayout());
-        baris(form, 0, "Username", txtAdmUser);
-        baris(form, 1, "Password", txtAdmPass);
-        baris(form, 2, "Nama Lengkap", txtAdmNama);
-        baris(form, 3, "No HP", txtAdmHp);
-
-        JButton tambah = new JButton("Tambah Admin");
-        JButton hapus = new JButton("Hapus Admin Terpilih");
-        tambah.addActionListener(e -> tambahAdmin());
-        hapus.addActionListener(e -> hapusAdmin());
-        return susunTab(form, panelTombol(tambah, hapus), tblAdmin);
+        lblRingkasan.setText("   Jumlah transaksi: " + tblTransaksi.getRowCount() + "  |  Total pemasukan: Rp " + total);
     }
 
     private void muatAdmin() {
-        isiModel(mdlAdmin, "SELECT id_user, username, nama_lengkap, no_hp FROM users WHERE role = 'admin' "
-                + "ORDER BY id_user");
+        isiTabel(tblAdmin, "SELECT id_user, username, nama_lengkap, no_hp FROM users WHERE role = 'admin' ORDER BY id_user");
     }
 
-    private void tambahAdmin() {
-        String user = txtAdmUser.getText().trim();
-        String pass = new String(txtAdmPass.getPassword());
-        String nama = txtAdmNama.getText().trim();
-        String hp = txtAdmHp.getText().trim();
-        if (user.isEmpty() || pass.isEmpty() || nama.isEmpty() || hp.isEmpty()) {
-            pesan("Semua kolom admin baru wajib diisi!");
-            return;
-        }
-        if (eksekusi("INSERT INTO users (username, password, nama_lengkap, no_hp, role) "
-                + "VALUES (?, ?, ?, ?, 'admin')", user, pass, nama, hp)) {
-            pesan("Admin baru ditambahkan.");
-            txtAdmUser.setText("");
-            txtAdmPass.setText("");
-            txtAdmNama.setText("");
-            txtAdmHp.setText("");
-            muatAdmin();
-        }
-    }
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
 
-    private void hapusAdmin() {
-        int r = tblAdmin.getSelectedRow();
-        if (r < 0) {
-            pesan("Pilih admin di tabel dulu!");
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        panelRute = new javax.swing.JPanel();
+        lblAsal = new javax.swing.JLabel();
+        txtAsal = new javax.swing.JTextField();
+        lblTujuan = new javax.swing.JLabel();
+        txtTujuan = new javax.swing.JTextField();
+        lblArmada = new javax.swing.JLabel();
+        txtArmada = new javax.swing.JTextField();
+        lblKelas = new javax.swing.JLabel();
+        cmbKelas = new javax.swing.JComboBox<>();
+        btnTambahRute = new javax.swing.JButton();
+        btnUbahRute = new javax.swing.JButton();
+        btnHapusRute = new javax.swing.JButton();
+        scrollRute = new javax.swing.JScrollPane();
+        tblRute = new javax.swing.JTable();
+        panelJadwal = new javax.swing.JPanel();
+        lblRuteJadwal = new javax.swing.JLabel();
+        cmbRuteJadwal = new javax.swing.JComboBox<>();
+        lblTanggal = new javax.swing.JLabel();
+        txtTanggal = new javax.swing.JTextField();
+        lblSesi = new javax.swing.JLabel();
+        cmbSesi = new javax.swing.JComboBox<>();
+        lblHargaDasar = new javax.swing.JLabel();
+        txtHargaDasar = new javax.swing.JTextField();
+        lblBiayaTambahan = new javax.swing.JLabel();
+        txtBiayaTambahan = new javax.swing.JTextField();
+        lblKapasitas = new javax.swing.JLabel();
+        txtKapasitas = new javax.swing.JTextField();
+        btnTambahJadwal = new javax.swing.JButton();
+        btnUbahJadwal = new javax.swing.JButton();
+        btnHapusJadwal = new javax.swing.JButton();
+        scrollJadwal = new javax.swing.JScrollPane();
+        tblJadwal = new javax.swing.JTable();
+        panelTransaksi = new javax.swing.JPanel();
+        btnRefreshTransaksi = new javax.swing.JButton();
+        lblRingkasan = new javax.swing.JLabel();
+        scrollTransaksi = new javax.swing.JScrollPane();
+        tblTransaksi = new javax.swing.JTable();
+        panelAdmin = new javax.swing.JPanel();
+        btnHapusAdmin = new javax.swing.JButton();
+        scrollAdmin = new javax.swing.JScrollPane();
+        tblAdmin = new javax.swing.JTable();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        lblAsal.setText("Kota Asal");
+
+        lblTujuan.setText("Kota Tujuan");
+
+        lblArmada.setText("Nama Armada");
+
+        lblKelas.setText("Kelas");
+
+        cmbKelas.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Ekonomi", "Bisnis", "Eksekutif" }));
+
+        btnTambahRute.setText("Tambah");
+        btnTambahRute.addActionListener(this::btnTambahRuteActionPerformed);
+
+        btnUbahRute.setText("Ubah");
+        btnUbahRute.addActionListener(this::btnUbahRuteActionPerformed);
+
+        btnHapusRute.setText("Hapus");
+        btnHapusRute.addActionListener(this::btnHapusRuteActionPerformed);
+
+        tblRute.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID", "Asal", "Tujuan", "Armada", "Kelas"
+            }
+        ));
+        tblRute.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblRuteMouseClicked(evt);
+            }
+        });
+        scrollRute.setViewportView(tblRute);
+
+        javax.swing.GroupLayout panelRuteLayout = new javax.swing.GroupLayout(panelRute);
+        panelRute.setLayout(panelRuteLayout);
+        panelRuteLayout.setHorizontalGroup(
+            panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(scrollRute, javax.swing.GroupLayout.Alignment.TRAILING)
+            .addGroup(panelRuteLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelRuteLayout.createSequentialGroup()
+                        .addComponent(lblAsal, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(txtAsal, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelRuteLayout.createSequentialGroup()
+                        .addComponent(lblTujuan, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(txtTujuan, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelRuteLayout.createSequentialGroup()
+                        .addComponent(lblArmada, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(txtArmada, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelRuteLayout.createSequentialGroup()
+                        .addComponent(lblKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(cmbKelas, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelRuteLayout.createSequentialGroup()
+                        .addComponent(btnTambahRute)
+                        .addGap(10, 10, 10)
+                        .addComponent(btnUbahRute)
+                        .addGap(10, 10, 10)
+                        .addComponent(btnHapusRute)))
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        panelRuteLayout.setVerticalGroup(
+            panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelRuteLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblAsal)
+                    .addComponent(txtAsal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTujuan)
+                    .addComponent(txtTujuan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblArmada)
+                    .addComponent(txtArmada, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblKelas)
+                    .addComponent(cmbKelas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelRuteLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnTambahRute)
+                    .addComponent(btnUbahRute)
+                    .addComponent(btnHapusRute))
+                .addGap(8, 8, 8)
+                .addComponent(scrollRute, javax.swing.GroupLayout.DEFAULT_SIZE, 120, Short.MAX_VALUE))
+        );
+
+        jTabbedPane1.addTab("Rute / Armada", panelRute);
+
+        lblRuteJadwal.setText("Rute / Armada");
+
+        cmbRuteJadwal.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Rute 1" }));
+
+        lblTanggal.setText("Tanggal (yyyy-MM-dd)");
+
+        lblSesi.setText("Sesi Waktu");
+
+        cmbSesi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pagi", "Siang", "Malam" }));
+
+        lblHargaDasar.setText("Harga Dasar (Rp)");
+
+        lblBiayaTambahan.setText("Biaya Tambahan (Rp)");
+
+        lblKapasitas.setText("Kapasitas Kursi");
+
+        btnTambahJadwal.setText("Tambah");
+        btnTambahJadwal.addActionListener(this::btnTambahJadwalActionPerformed);
+
+        btnUbahJadwal.setText("Ubah");
+        btnUbahJadwal.addActionListener(this::btnUbahJadwalActionPerformed);
+
+        btnHapusJadwal.setText("Hapus");
+        btnHapusJadwal.addActionListener(this::btnHapusJadwalActionPerformed);
+
+        tblJadwal.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID Jadwal", "Rute", "Armada", "Tanggal", "Sesi", "Harga Dasar", "Biaya Tambahan", "Total Tarif", "Kapasitas"
+            }
+        ));
+        tblJadwal.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblJadwalMouseClicked(evt);
+            }
+        });
+        scrollJadwal.setViewportView(tblJadwal);
+
+        javax.swing.GroupLayout panelJadwalLayout = new javax.swing.GroupLayout(panelJadwal);
+        panelJadwal.setLayout(panelJadwalLayout);
+        panelJadwalLayout.setHorizontalGroup(
+            panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(scrollJadwal, javax.swing.GroupLayout.Alignment.TRAILING)
+            .addGroup(panelJadwalLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(panelJadwalLayout.createSequentialGroup()
+                        .addComponent(lblRuteJadwal, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(cmbRuteJadwal, javax.swing.GroupLayout.PREFERRED_SIZE, 420, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelJadwalLayout.createSequentialGroup()
+                        .addComponent(lblTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(txtTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelJadwalLayout.createSequentialGroup()
+                        .addComponent(lblSesi, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(cmbSesi, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelJadwalLayout.createSequentialGroup()
+                        .addComponent(lblHargaDasar, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(txtHargaDasar, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelJadwalLayout.createSequentialGroup()
+                        .addComponent(lblBiayaTambahan, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(txtBiayaTambahan, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelJadwalLayout.createSequentialGroup()
+                        .addComponent(lblKapasitas, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10)
+                        .addComponent(txtKapasitas, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(panelJadwalLayout.createSequentialGroup()
+                        .addComponent(btnTambahJadwal)
+                        .addGap(10, 10, 10)
+                        .addComponent(btnUbahJadwal)
+                        .addGap(10, 10, 10)
+                        .addComponent(btnHapusJadwal)))
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        panelJadwalLayout.setVerticalGroup(
+            panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelJadwalLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblRuteJadwal)
+                    .addComponent(cmbRuteJadwal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTanggal)
+                    .addComponent(txtTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblSesi)
+                    .addComponent(cmbSesi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblHargaDasar)
+                    .addComponent(txtHargaDasar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblBiayaTambahan)
+                    .addComponent(txtBiayaTambahan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblKapasitas)
+                    .addComponent(txtKapasitas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(panelJadwalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnTambahJadwal)
+                    .addComponent(btnUbahJadwal)
+                    .addComponent(btnHapusJadwal))
+                .addGap(8, 8, 8)
+                .addComponent(scrollJadwal, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE))
+        );
+
+        jTabbedPane1.addTab("Jadwal, Waktu & Harga", panelJadwal);
+
+        btnRefreshTransaksi.setText("Refresh");
+        btnRefreshTransaksi.addActionListener(this::btnRefreshTransaksiActionPerformed);
+
+        lblRingkasan.setText(" ");
+
+        tblTransaksi.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID Pesan", "Member", "Rute", "Tanggal", "Sesi", "Kursi", "Total Bayar", "Status", "Waktu Pesan"
+            }
+        ));
+        scrollTransaksi.setViewportView(tblTransaksi);
+
+        javax.swing.GroupLayout panelTransaksiLayout = new javax.swing.GroupLayout(panelTransaksi);
+        panelTransaksi.setLayout(panelTransaksiLayout);
+        panelTransaksiLayout.setHorizontalGroup(
+            panelTransaksiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(scrollTransaksi, javax.swing.GroupLayout.Alignment.TRAILING)
+            .addGroup(panelTransaksiLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(btnRefreshTransaksi)
+                .addGap(10, 10, 10)
+                .addComponent(lblRingkasan)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        panelTransaksiLayout.setVerticalGroup(
+            panelTransaksiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelTransaksiLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(panelTransaksiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnRefreshTransaksi)
+                    .addComponent(lblRingkasan))
+                .addGap(8, 8, 8)
+                .addComponent(scrollTransaksi, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE))
+        );
+
+        jTabbedPane1.addTab("Rekap & Transaksi Member", panelTransaksi);
+
+        btnHapusAdmin.setText("Hapus Admin Terpilih");
+        btnHapusAdmin.addActionListener(this::btnHapusAdminActionPerformed);
+
+        tblAdmin.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID", "Username", "Nama Lengkap", "No HP"
+            }
+        ));
+        scrollAdmin.setViewportView(tblAdmin);
+
+        javax.swing.GroupLayout panelAdminLayout = new javax.swing.GroupLayout(panelAdmin);
+        panelAdmin.setLayout(panelAdminLayout);
+        panelAdminLayout.setHorizontalGroup(
+            panelAdminLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(scrollAdmin, javax.swing.GroupLayout.Alignment.TRAILING)
+            .addGroup(panelAdminLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(btnHapusAdmin)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        panelAdminLayout.setVerticalGroup(
+            panelAdminLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelAdminLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(btnHapusAdmin)
+                .addGap(8, 8, 8)
+                .addComponent(scrollAdmin, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE))
+        );
+
+        jTabbedPane1.addTab("Kelola Admin", panelAdmin);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 940, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jTabbedPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 640, Short.MAX_VALUE)
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnTambahRuteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahRuteActionPerformed
+
+        String asal = txtAsal.getText().trim();
+        String tujuan = txtTujuan.getText().trim();
+        String armada = txtArmada.getText().trim();
+        String kelas = cmbKelas.getSelectedItem().toString();
+
+        if (asal.isEmpty() || tujuan.isEmpty() || armada.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Semua kolom wajib diisi!");
             return;
         }
-        int id = Integer.parseInt(mdlAdmin.getValueAt(r, 0).toString());
+
+        String sql = "INSERT INTO rute (asal, tujuan, nama_armada, kelas) VALUES (?, ?, ?, ?)";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, asal);
+            ps.setString(2, tujuan);
+            ps.setString(3, armada);
+            ps.setString(4, kelas);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Rute berhasil ditambahkan!");
+            muatRute();
+            muatComboRute();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal menambah rute: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnTambahRuteActionPerformed
+
+    private void btnUbahRuteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahRuteActionPerformed
+
+        int baris = tblRute.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih rute di tabel dulu!");
+            return;
+        }
+        int id = Integer.parseInt(tblRute.getValueAt(baris, 0).toString());
+        String asal = txtAsal.getText().trim();
+        String tujuan = txtTujuan.getText().trim();
+        String armada = txtArmada.getText().trim();
+        String kelas = cmbKelas.getSelectedItem().toString();
+
+        if (asal.isEmpty() || tujuan.isEmpty() || armada.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Semua kolom wajib diisi!");
+            return;
+        }
+
+        String sql = "UPDATE rute SET asal = ?, tujuan = ?, nama_armada = ?, kelas = ? WHERE id_rute = ?";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, asal);
+            ps.setString(2, tujuan);
+            ps.setString(3, armada);
+            ps.setString(4, kelas);
+            ps.setInt(5, id);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Rute berhasil diubah!");
+            muatRute();
+            muatComboRute();
+            muatJadwal();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal mengubah rute: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnUbahRuteActionPerformed
+
+    private void btnHapusRuteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusRuteActionPerformed
+
+        int baris = tblRute.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih rute di tabel dulu!");
+            return;
+        }
+        int id = Integer.parseInt(tblRute.getValueAt(baris, 0).toString());
+        int ok = JOptionPane.showConfirmDialog(this, "Hapus rute ID " + id + "?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (ok != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        String sql = "DELETE FROM rute WHERE id_rute = ?";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Rute dihapus!");
+            muatRute();
+            muatComboRute();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal menghapus (mungkin rute masih dipakai jadwal): " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnHapusRuteActionPerformed
+
+    private void tblRuteMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblRuteMouseClicked
+
+        int baris = tblRute.getSelectedRow();
+        txtAsal.setText(tblRute.getValueAt(baris, 1).toString());
+        txtTujuan.setText(tblRute.getValueAt(baris, 2).toString());
+        txtArmada.setText(tblRute.getValueAt(baris, 3).toString());
+        cmbKelas.setSelectedItem(tblRute.getValueAt(baris, 4).toString());
+    }//GEN-LAST:event_tblRuteMouseClicked
+
+    private void btnTambahJadwalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahJadwalActionPerformed
+
+        if (cmbRuteJadwal.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Belum ada rute. Tambahkan rute dulu!");
+            return;
+        }
+        // item combo berbentuk "1 - Jakarta - Bandung ...", ambil angka sebelum " - " sebagai id rute
+        int idRute = Integer.parseInt(cmbRuteJadwal.getSelectedItem().toString().split(" - ")[0]);
+        String tanggal = txtTanggal.getText().trim();
+        String sesi = cmbSesi.getSelectedItem().toString();
+
+        int hargaDasar;
+        int biayaTambahan;
+        int kapasitas;
+        try {
+            hargaDasar = Integer.parseInt(txtHargaDasar.getText().trim());
+            biayaTambahan = Integer.parseInt(txtBiayaTambahan.getText().trim());
+            kapasitas = Integer.parseInt(txtKapasitas.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Harga, biaya tambahan, dan kapasitas harus berupa angka!");
+            return;
+        }
+        if (tanggal.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Tanggal wajib diisi (yyyy-MM-dd)!");
+            return;
+        }
+
+        String sql = "INSERT INTO jadwal (id_rute, tanggal, sesi_waktu, harga_dasar, biaya_tambahan, kapasitas) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idRute);
+            ps.setString(2, tanggal);
+            ps.setString(3, sesi);
+            ps.setInt(4, hargaDasar);
+            ps.setInt(5, biayaTambahan);
+            ps.setInt(6, kapasitas);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Jadwal berhasil ditambahkan!");
+            muatJadwal();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal menambah jadwal: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnTambahJadwalActionPerformed
+
+    private void btnUbahJadwalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahJadwalActionPerformed
+
+        int baris = tblJadwal.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih jadwal di tabel dulu!");
+            return;
+        }
+        int idJadwal = Integer.parseInt(tblJadwal.getValueAt(baris, 0).toString());
+        int idRute = Integer.parseInt(cmbRuteJadwal.getSelectedItem().toString().split(" - ")[0]);
+        String tanggal = txtTanggal.getText().trim();
+        String sesi = cmbSesi.getSelectedItem().toString();
+
+        int hargaDasar;
+        int biayaTambahan;
+        int kapasitas;
+        try {
+            hargaDasar = Integer.parseInt(txtHargaDasar.getText().trim());
+            biayaTambahan = Integer.parseInt(txtBiayaTambahan.getText().trim());
+            kapasitas = Integer.parseInt(txtKapasitas.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Harga, biaya tambahan, dan kapasitas harus berupa angka!");
+            return;
+        }
+
+        String sql = "UPDATE jadwal SET id_rute = ?, tanggal = ?, sesi_waktu = ?, harga_dasar = ?, "
+                + "biaya_tambahan = ?, kapasitas = ? WHERE id_jadwal = ?";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idRute);
+            ps.setString(2, tanggal);
+            ps.setString(3, sesi);
+            ps.setInt(4, hargaDasar);
+            ps.setInt(5, biayaTambahan);
+            ps.setInt(6, kapasitas);
+            ps.setInt(7, idJadwal);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Jadwal berhasil diubah!");
+            muatJadwal();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal mengubah jadwal: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnUbahJadwalActionPerformed
+
+    private void btnHapusJadwalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusJadwalActionPerformed
+
+        int baris = tblJadwal.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih jadwal di tabel dulu!");
+            return;
+        }
+        int idJadwal = Integer.parseInt(tblJadwal.getValueAt(baris, 0).toString());
+        int ok = JOptionPane.showConfirmDialog(this, "Hapus jadwal ID " + idJadwal + "?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (ok != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        String sql = "DELETE FROM jadwal WHERE id_jadwal = ?";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idJadwal);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Jadwal dihapus!");
+            muatJadwal();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal menghapus (mungkin sudah ada pesanan): " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnHapusJadwalActionPerformed
+
+    private void tblJadwalMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblJadwalMouseClicked
+
+        int baris = tblJadwal.getSelectedRow();
+        txtTanggal.setText(tblJadwal.getValueAt(baris, 3).toString());
+        cmbSesi.setSelectedItem(tblJadwal.getValueAt(baris, 4).toString());
+        txtHargaDasar.setText(tblJadwal.getValueAt(baris, 5).toString());
+        txtBiayaTambahan.setText(tblJadwal.getValueAt(baris, 6).toString());
+        txtKapasitas.setText(tblJadwal.getValueAt(baris, 8).toString());
+    }//GEN-LAST:event_tblJadwalMouseClicked
+
+    private void btnRefreshTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshTransaksiActionPerformed
+
+        muatTransaksi();
+    }//GEN-LAST:event_btnRefreshTransaksiActionPerformed
+
+    private void btnHapusAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusAdminActionPerformed
+
+        int baris = tblAdmin.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih admin di tabel dulu!");
+            return;
+        }
+        int id = Integer.parseInt(tblAdmin.getValueAt(baris, 0).toString());
         if (id == idAdmin) {
-            pesan("Kamu tidak bisa menghapus akunmu sendiri yang sedang login!");
+            JOptionPane.showMessageDialog(this, "Kamu tidak bisa menghapus akunmu sendiri!");
             return;
         }
-        if (konfirmasi("Hapus admin '" + mdlAdmin.getValueAt(r, 1) + "'?")
-                && eksekusi("DELETE FROM users WHERE id_user = ? AND role = 'admin'", id)) {
-            pesan("Admin dihapus.");
-            muatAdmin();
+        int ok = JOptionPane.showConfirmDialog(this, "Hapus admin ini?",
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (ok != JOptionPane.YES_OPTION) {
+            return;
         }
-    }
 
-    public static void main(String[] args) {
+        String sql = "DELETE FROM users WHERE id_user = ? AND role = 'admin'";
+        try (Connection conn = KoneksiDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            JOptionPane.showMessageDialog(this, "Admin dihapus!");
+            muatAdmin();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal menghapus admin: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnHapusAdminActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new AdminForm().setVisible(true));
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnHapusAdmin;
+    private javax.swing.JButton btnHapusJadwal;
+    private javax.swing.JButton btnHapusRute;
+    private javax.swing.JButton btnRefreshTransaksi;
+    private javax.swing.JButton btnTambahJadwal;
+    private javax.swing.JButton btnTambahRute;
+    private javax.swing.JButton btnUbahJadwal;
+    private javax.swing.JButton btnUbahRute;
+    private javax.swing.JComboBox<String> cmbKelas;
+    private javax.swing.JComboBox<String> cmbRuteJadwal;
+    private javax.swing.JComboBox<String> cmbSesi;
+    private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JLabel lblArmada;
+    private javax.swing.JLabel lblAsal;
+    private javax.swing.JLabel lblBiayaTambahan;
+    private javax.swing.JLabel lblHargaDasar;
+    private javax.swing.JLabel lblKapasitas;
+    private javax.swing.JLabel lblKelas;
+    private javax.swing.JLabel lblRingkasan;
+    private javax.swing.JLabel lblRuteJadwal;
+    private javax.swing.JLabel lblSesi;
+    private javax.swing.JLabel lblTanggal;
+    private javax.swing.JLabel lblTujuan;
+    private javax.swing.JPanel panelAdmin;
+    private javax.swing.JPanel panelJadwal;
+    private javax.swing.JPanel panelRute;
+    private javax.swing.JPanel panelTransaksi;
+    private javax.swing.JScrollPane scrollAdmin;
+    private javax.swing.JScrollPane scrollJadwal;
+    private javax.swing.JScrollPane scrollRute;
+    private javax.swing.JScrollPane scrollTransaksi;
+    private javax.swing.JTable tblAdmin;
+    private javax.swing.JTable tblJadwal;
+    private javax.swing.JTable tblRute;
+    private javax.swing.JTable tblTransaksi;
+    private javax.swing.JTextField txtArmada;
+    private javax.swing.JTextField txtAsal;
+    private javax.swing.JTextField txtBiayaTambahan;
+    private javax.swing.JTextField txtHargaDasar;
+    private javax.swing.JTextField txtKapasitas;
+    private javax.swing.JTextField txtTanggal;
+    private javax.swing.JTextField txtTujuan;
+    // End of variables declaration//GEN-END:variables
 }
