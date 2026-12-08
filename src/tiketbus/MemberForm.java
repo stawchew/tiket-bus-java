@@ -178,7 +178,6 @@ private void muatKursi() {
         jLabel8 = new javax.swing.JLabel();
         txtNamaProfil = new javax.swing.JTextField();
         txtHpProfil = new javax.swing.JTextField();
-        lblUsernameProfil = new javax.swing.JLabel();
         btnSimpanProfil = new javax.swing.JButton();
         jSeparator1 = new javax.swing.JSeparator();
         jLabel10 = new javax.swing.JLabel();
@@ -189,6 +188,7 @@ private void muatKursi() {
         txtPassLama = new javax.swing.JPasswordField();
         txtPassBaru = new javax.swing.JPasswordField();
         txtKonfirmasiPass = new javax.swing.JPasswordField();
+        txtUsernameProfil = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -396,18 +396,16 @@ private void muatKursi() {
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(txtHpProfil)
                                     .addComponent(txtNamaProfil)
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(lblUsernameProfil)
-                                        .addGap(0, 0, Short.MAX_VALUE)))))))
+                                    .addComponent(txtUsernameProfil))))))
                 .addGap(44, 44, 44))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGap(35, 35, 35)
+                .addGap(32, 32, 32)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(lblUsernameProfil))
+                    .addComponent(txtUsernameProfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel7)
@@ -436,7 +434,7 @@ private void muatKursi() {
                     .addComponent(txtKonfirmasiPass, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(btnGantiPass)
-                .addContainerGap(182, Short.MAX_VALUE))
+                .addContainerGap(179, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Profil", jPanel3);
@@ -846,7 +844,6 @@ private void muatKursi() {
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JLabel lblInfo;
-    private javax.swing.JLabel lblUsernameProfil;
     private javax.swing.JTable tblKursi;
     private javax.swing.JTable tblPesanan;
     private javax.swing.JTextField txtHpProfil;
@@ -854,5 +851,6 @@ private void muatKursi() {
     private javax.swing.JTextField txtNamaProfil;
     private javax.swing.JPasswordField txtPassBaru;
     private javax.swing.JPasswordField txtPassLama;
+    private javax.swing.JTextField txtUsernameProfil;
     // End of variables declaration//GEN-END:variables
 }
