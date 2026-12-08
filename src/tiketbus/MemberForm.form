@@ -439,17 +439,17 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="jLabel6">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Username"/>
+                <Property name="text" type="java.lang.String" value="Username :"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel7">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Nama Lengkap"/>
+                <Property name="text" type="java.lang.String" value="Nama Lengkap :"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel8">
               <Properties>
-                <Property name="text" type="java.lang.String" value="No HP"/>
+                <Property name="text" type="java.lang.String" value="No HP :"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txtNamaProfil">
@@ -470,17 +470,17 @@
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel10">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Password Lama"/>
+                <Property name="text" type="java.lang.String" value="Password Lama :"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel11">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Password Baru"/>
+                <Property name="text" type="java.lang.String" value="Password Baru :"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JLabel" name="jLabel12">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Konfirmasi Password Baru"/>
+                <Property name="text" type="java.lang.String" value="Konfirmasi Password Baru :"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JButton" name="btnGantiPass">
