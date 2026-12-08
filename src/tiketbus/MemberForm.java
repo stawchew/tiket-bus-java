@@ -338,20 +338,20 @@ private void muatKursi() {
 
         jTabbedPane1.addTab("Pesanan Saya", jPanel2);
 
-        jLabel6.setText("Username");
+        jLabel6.setText("Username :");
 
-        jLabel7.setText("Nama Lengkap");
+        jLabel7.setText("Nama Lengkap :");
 
-        jLabel8.setText("No HP");
+        jLabel8.setText("No HP :");
 
         btnSimpanProfil.setText("Simpan");
         btnSimpanProfil.addActionListener(this::btnSimpanProfilActionPerformed);
 
-        jLabel10.setText("Password Lama");
+        jLabel10.setText("Password Lama :");
 
-        jLabel11.setText("Password Baru");
+        jLabel11.setText("Password Baru :");
 
-        jLabel12.setText("Konfirmasi Password Baru");
+        jLabel12.setText("Konfirmasi Password Baru :");
 
         btnGantiPass.setText("Ganti Password");
         btnGantiPass.addActionListener(this::btnGantiPassActionPerformed);
